@@ -1,0 +1,35 @@
+name: PHP adapter package and stock PHP HTTP fallback
+on:
+  push:
+    branches: [main, integration/php-native-snapshot]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+      - run: composer validate --strict && composer install --no-interaction --no-scripts --prefer-dist
+      - run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: composer test
+      - name: Actual HTTP fallback without native extensions
+        run: |
+          set -euo pipefail
+          php -S 127.0.0.1:18080 tests/classic-http.php >server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat server.log' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:18080/probe >/dev/null && break; sleep .2; done
+          curl -fsS -H 'X-Test: hello' -H 'Cookie: first=one' --data 'x=2' 'http://127.0.0.1:18080/probe?q=1' | jq -e '.neutral==42 and .query.q=="1" and .form.x=="2" and .cookie.first=="one" and .header=="hello"'
+          curl -fsS -D headers -o body http://127.0.0.1:18080/cookies
+          grep -Eiq '^HTTP/1.[01] 201' headers
+          test "$(grep -ic '^Set-Cookie:' headers)" = 2
+          test "$(cat body)" = ok
+          curl -fsS -I http://127.0.0.1:18080/head | grep -Eiq '^HTTP/1.[01] 200'
+          test "$(curl -fsS http://127.0.0.1:18080/stream | tr -d '\r\n')" = 'data: firstdata: last'
