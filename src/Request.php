@@ -2,19 +2,19 @@
 declare(strict_types=1);
 namespace Tensekai\Adapters\Php;
 
-final readonly class Request
+final class Request
 {
     /** @param list<array{string,string}> $headers */
     public function __construct(
-        public string $method,
-        public string $uri,
-        public string $body,
-        public array $headers,
-        public array $server,
-        public array $query,
-        public array $form,
-        public array $cookies,
-        public array $files,
+        public readonly string $method,
+        public readonly string $uri,
+        public readonly string $body,
+        public readonly array $headers,
+        public readonly array $server,
+        public readonly array $query,
+        public readonly array $form,
+        public readonly array $cookies,
+        public readonly array $files,
     ) {}
 
     /** Values in their original order; names are case-insensitive. */
@@ -77,6 +77,10 @@ final readonly class Request
         if (str_starts_with($type,'multipart/') && $type!=='multipart/form-data')
             throw new RequestException(415,'Unsupported multipart media type');
         if ($type==='multipart/form-data') {
+            // request_parse_body is available from PHP 8.4. Older runtimes
+            // keep stock Classic uploads; never hand-parse native bodies.
+            if (!function_exists('request_parse_body') || !(new \ReflectionFunction('request_parse_body'))->isInternal())
+                throw new RequestException(501,'Native multipart requires PHP 8.4 or newer');
             try { [$form,$files]=request_parse_body(); }
             catch (\RequestParseBodyException) { throw new RequestException(400,'Invalid multipart body'); }
             // The native parser owns and cleans uploaded temporary files.

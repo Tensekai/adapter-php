@@ -43,4 +43,4 @@ Return `Response::streamed(static function(){ echo "data: ready\n\n"; flush(); }
 
 ## Qualification
 
-PHP 8.5 is the initial target. Stock PHP package tests and actual Tensekai Classic/Isekai qualification are separate. Framework integration such as Ariel should use a small private bridge that returns the same response contract, not duplicate the runtime.
+The candidate targets PHP 8.1–8.6, with PHP 8.5 the default runtime. The feature matrix is pending native qualification. Native multipart uploads in Isekai require PHP 8.4+ (`request_parse_body`); on PHP 8.1–8.3 native multipart is explicitly refused with 501, and ordinary Classic uploads retain stock PHP behavior. Stock PHP package tests and actual Tensekai Classic/Isekai qualification are separate. Framework integration such as Ariel should use a small private bridge that returns the same response contract, not duplicate the runtime.

@@ -2,17 +2,17 @@
 declare(strict_types=1);
 namespace Tensekai\Adapters\Php;
 
-final readonly class Response
+final class Response
 {
     /** @var list<array{string,string}> */
-    public array $headers;
+    public readonly array $headers;
 
     /**
      * Ordered header pairs preserve repeated Set-Cookie and other fields.
      * Framing and connection headers belong to the HTTP server.
      */
-    public function __construct(public int $status=200,array $headers=[],
-        public string $body='',public ?\Closure $stream=null)
+    public function __construct(public readonly int $status=200,array $headers=[],
+        public readonly string $body='',public readonly ?\Closure $stream=null)
     {
         if($status<200||$status>599)throw new \InvalidArgumentException('Invalid response status');
         if($stream!==null&&$body!=='')throw new \InvalidArgumentException('A response cannot be buffered and streamed');

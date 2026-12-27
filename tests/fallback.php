@@ -15,6 +15,14 @@ check($r->query===['x'=>['a'=>'1','both'=>'g']],'query');
 check($r->form===['x'=>['b'=>'2','both'=>'p']],'form');
 check($r->cookies===['one'=>'1','escaped'=>'a+b'],'cookie first wins');
 check($r->header('X-Test')==='hello'&&$r->path()==='/test','headers/path');
+try{$r->method='GET';throw new Exception('request lost immutability');}catch(Error $e){}
+$response=Response::text('immutable');
+try{$response->body='changed';throw new Exception('response lost immutability');}catch(Error $e){}
+if(PHP_VERSION_ID<80400){
+    $multipart=$server;$multipart['CONTENT_TYPE']='multipart/form-data; boundary=fixture';
+    try{Request::fromNative('POST',$multipart['REQUEST_URI'],'',[],$multipart);throw new Exception('unsupported multipart accepted');}
+    catch(RequestException $e){check($e->status===501,'legacy native multipart refusal');}
+}
 $r->installGlobals();
 if(ini_get('request_order')==='GP')check($_REQUEST===['x'=>['a'=>'1','both'=>'p','b'=>'2']],'GP merge excludes cookies');
 try{Request::fromNative('GET',$server['REQUEST_URI'],'',[],$server);throw new Exception('metadata bypass');}catch(RuntimeException $e){check($e->getMessage()==='Invalid Tensekai request metadata','metadata mismatch');}
