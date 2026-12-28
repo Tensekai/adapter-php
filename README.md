@@ -1,6 +1,6 @@
 # Tensekai PHP adapter
 
-Framework-free Composer adapter for a neutral bootstrap and a per-request handler. The same application runs on ordinary PHP/Classic and on the Tensekai registered Isekai runtime. This candidate package is under qualification.
+Framework-free Composer adapter for a neutral bootstrap and a per-request handler. The same application runs on ordinary PHP/Classic and on the Tensekai registered Isekai runtime. The exact candidate passed native qualification; stable package publication remains separate.
 
 ## Install
 
@@ -43,4 +43,18 @@ Return `Response::streamed(static function(){ echo "data: ready\n\n"; flush(); }
 
 ## Qualification
 
-The candidate targets PHP 8.1–8.6, with PHP 8.5 the default runtime. The feature matrix is pending native qualification. Native multipart uploads in Isekai require PHP 8.4+ (`request_parse_body`); on PHP 8.1–8.3 native multipart is explicitly refused with 501, and ordinary Classic uploads retain stock PHP behavior. Stock PHP package tests and actual Tensekai Classic/Isekai qualification are separate. Framework integration such as Ariel should use a small private bridge that returns the same response contract, not duplicate the runtime.
+The candidate targets PHP 8.1–8.6, with PHP 8.5 the default runtime. The frozen candidate was qualified on PHP 8.1–8.6 in [the full native gates](https://github.com/Tensekai/Tensekai/actions/runs/52227878526). Native multipart uploads in Isekai require PHP 8.4+ (`request_parse_body`); on PHP 8.1–8.3 native multipart is explicitly refused with 501, and ordinary Classic uploads retain stock PHP behavior. Stock PHP package tests and actual Tensekai Classic/Isekai qualification are separate. Framework integration such as Ariel should use a small private bridge that returns the same response contract, not duplicate the runtime.
+
+## Exact Classic vs Isekai benchmark
+
+On frozen Tensekai core `94bfb2e3c7aabfb1c1f5734f1cc2419aa1bdbd44`, this exact adapter source `aee801513a92e74b4a7b48fa52eb77279316e627` was measured on GitHub Actions using PHP 8.5.14, two dedicated server CPUs, separate loader/database CPUs, C64 and four repetitions on each matched runner. Every response was checked; zero errors across these adapter measurements. SQL rows use +5 ms added database latency. Classic uses the ordinary request lifecycle; Isekai uses the eligible registered adapter. NoSQL = no database access. Compare within each row, not across runner instances. [Exact CI](https://github.com/Tensekai/Tensekai/actions/runs/52237442682) · [Full metrics and methodology](https://github.com/Tensekai/Tensekai/blob/main/docs/benchmark-evidence/2026-12-28/FINAL-MATCHED.md). Numeric RPS are validated successful responses, PSS in MiB.
+
+| Workload | Classic RPS | Isekai RPS | Isekai / Classic | Classic PSS | Isekai PSS | Classic p99 (ms) | Isekai p99 (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| mysql5  | 387 | 🟢 3,686 | 9.52× | 51.4 | 324.8 | 167.07 | 21.95 |
+| nosql  | 29,237 | 🔴 28,446 | 0.97× | 50.0 | 314.7 | 4.28 | 4.54 |
+| pg5 /sql | 194 | 🟢 3,088 | 15.90× | 51.8 | 321.4 | 331.38 | 21.86 |
+| pg5 /repeat | 129 | 🟢 2,073 | 16.04× | 52.2 | 321.7 | 498.20 | 33.05 |
+
+This is an exact candidate measurement, not a throughput guarantee or universal security certification. Public stable release and registry publication are separate milestones.
+
