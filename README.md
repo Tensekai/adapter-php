@@ -30,6 +30,8 @@ $handler=static function($app,Request $request):Response{
 if (Php::serve($bootstrap,$handler)) return;
 ```
 
+For `GET /` the expected JSON is `{"items":["red","blue"],"path":"/"}`. Verify it in Classic (`isekai=false`) and Isekai; the actual worker must report `TENSEKAI_CORE_DEFAULT_ACTIVE source=registered-snapshot` before Isekai is considered active. A successful HTTP response alone is not proof of admission.
+
 Setup must be neutral; keep source, autoloading, service construction and static routing in bootstrap. Never capture a real user's identity, session, DB lease or perform irreversible work in bootstrap. Handler executes once per actual request. A third optional neutral warmup callable runs only during Isekai admission; do not replay real routes to warm caches.
 
 ## Request/response contract
