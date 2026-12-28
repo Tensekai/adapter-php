@@ -1,10 +1,14 @@
 # Tensekai PHP adapter
 
-Framework-free Composer adapter for a neutral bootstrap and a per-request handler. The same application runs on ordinary PHP/Classic and on the Tensekai registered Isekai runtime. The exact candidate passed native qualification; stable package publication remains separate.
+Framework-free Composer adapter for a neutral bootstrap and a per-request handler. The same application runs on ordinary PHP/Classic and on the Tensekai registered Isekai runtime. The exact adapter reached native qualification. Version v0.3.0 is available on [Packagist](https://packagist.org/packages/tensekai/adapter-php).
 
 ## Install
 
-`composer require tensekai/adapter-php` (after package publication).
+```sh
+composer require tensekai/adapter-php:^0.3
+```
+
+Public version: `v0.3.0` on [Packagist](https://packagist.org/packages/tensekai/adapter-php).
 
 Place `Madosho` in the application root with `isekai=true` to request Isekai. The engine recognizes only an eligible entrypoint and an installed official package. Without native admission the adapter executes the same handler once on ordinary PHP/Classic.
 
@@ -56,5 +60,5 @@ On frozen Tensekai core `94bfb2e3c7aabfb1c1f5734f1cc2419aa1bdbd44`, this exact a
 | pg5 /sql | 194 | 🟢 3,088 | 15.90× | 51.8 | 321.4 | 331.38 | 21.86 |
 | pg5 /repeat | 129 | 🟢 2,073 | 16.04× | 52.2 | 321.7 | 498.20 | 33.05 |
 
-This is an exact candidate measurement, not a throughput guarantee or universal security certification. Public stable release and registry publication are separate milestones.
+This is an exact candidate measurement, not a throughput guarantee or universal security certification. The adapter is published on Packagist; this benchmark does not claim universal application compatibility.
 
