@@ -2,6 +2,8 @@
 
 Framework-free Composer adapter for a neutral bootstrap and a per-request handler. The same application runs on ordinary PHP/Classic and on the Tensekai registered Isekai runtime. The exact adapter reached native qualification. Version v0.3.0 is available on [Packagist](https://packagist.org/packages/tensekai/adapter-php).
 
+Tensekai release status and security scope: [beta evaluation](https://github.com/Tensekai/Tensekai/blob/main/docs/manual/release-security-review.md). Compatibility qualification is not independent security certification.
+
 ## Install
 
 ```sh
@@ -49,7 +51,7 @@ Return `Response::streamed(static function(){ echo "data: ready\n\n"; flush(); }
 
 ## Qualification
 
-The candidate targets PHP 8.1–8.6, with PHP 8.5 the default runtime. The frozen candidate was qualified on PHP 8.1–8.6 in [the full native gates](https://github.com/Tensekai/Tensekai/actions/runs/52227878526). Native multipart uploads in Isekai require PHP 8.4+ (`request_parse_body`); on PHP 8.1–8.3 native multipart is explicitly refused with 501, and ordinary Classic uploads retain stock PHP behavior. Stock PHP package tests and actual Tensekai Classic/Isekai qualification are separate. Framework integration such as Ariel should use a small private bridge that returns the same response contract, not duplicate the runtime.
+The candidate was tested on PHP 8.1–8.6, with PHP 8.5 the default runtime. PHP 8.1 and 8.2 are upstream EOL as of 1 January 2027 ([PHP support policy](https://www.php.net/supported-versions.php)); use a maintained runtime for internet-facing deployments. The frozen candidate was qualified on PHP 8.1–8.6 in [the full native gates](https://github.com/Tensekai/Tensekai/actions/runs/52227878526). Native multipart uploads in Isekai require PHP 8.4+ (`request_parse_body`); on PHP 8.1–8.3 native multipart is explicitly refused with 501, and ordinary Classic uploads retain stock PHP behavior. Stock PHP package tests and actual Tensekai Classic/Isekai qualification are separate. Custom framework integration should use a small application-owned bridge that returns the same response contract, not duplicate the runtime.
 
 ## Exact Classic vs Isekai benchmark
 
